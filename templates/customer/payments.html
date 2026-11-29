@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My payments{% endblock %}
+{% block content %}
+<h1>Payment history</h1>
+{% if payments %}
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Date</th><th>Booking</th><th>Vehicle</th><th>Type</th><th>Method</th><th>Reference</th><th>Status</th><th class="text-right">Amount</th></tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td>{{ p.paid_at | dt }}</td>
+        <td><a href="{{ url_for('my_booking_detail', booking_id=p.booking_id) }}">#{{ p.booking_id }}</a></td>
+        <td>{{ p.vehicle_label }}</td>
+        <td><span class="badge badge-{{ p.payment_type }}">{{ p.payment_type }}</span></td>
+        <td>{{ p.method }}</td>
+        <td class="muted">{{ p.transaction_ref }}</td>
+        <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+        <td class="text-right">{{ p.amount | money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="mb-0 muted">No payments yet.</p></div>
+{% endif %}
+{% endblock %}

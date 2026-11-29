@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.brand }} {{ vehicle.model }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('vehicles') }}">&larr; Back to vehicles</a></p>
+<div class="split">
+  <div class="card">
+    <div class="thumb" style="height:160px;font-size:3.4rem;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eef2fb,#e3e9f7);">
+      {% if vehicle.category_name == 'Bike' %}🏍️{% elif vehicle.category_name == 'SUV' %}🚙{% elif vehicle.category_name == 'Van' %}🚐{% elif vehicle.category_name == 'Luxury' %}🚘{% else %}🚗{% endif %}
+    </div>
+    <div class="row-between" style="margin-top:14px;">
+      <h1 class="mb-0">{{ vehicle.brand }} {{ vehicle.model }}</h1>
+      <span class="badge badge-{{ vehicle.status | replace(' ', '.') }}">{{ vehicle.status }}</span>
+    </div>
+    <p class="muted">{{ vehicle.category_name }} &middot; {{ vehicle.manufacturing_year }}</p>
+    <ul class="spec-list">
+      <li><span>Registration</span><span>{{ vehicle.registration_number }}</span></li>
+      <li><span>Fuel type</span><span>{{ vehicle.fuel_type }}</span></li>
+      <li><span>Transmission</span><span>{{ vehicle.transmission }}</span></li>
+      <li><span>Seating capacity</span><span>{{ vehicle.seating_capacity }}</span></li>
+      <li><span>Current location</span><span>{{ vehicle.current_location }}</span></li>
+      <li><span>Rental price / day</span><span>{{ vehicle.rental_price_per_day | money }}</span></li>
+      <li><span>Security deposit</span><span>{{ vehicle.security_deposit | money }}</span></li>
+      <li><span>Last serviced</span><span>{{ vehicle.last_maintenance_date | d }}</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Check availability &amp; get a quote</h2>
+    {% if vehicle.status in ['Under Maintenance', 'Inactive'] %}
+      <p class="flash flash-warning">This vehicle is currently <strong>{{ vehicle.status }}</strong> and cannot be booked.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('vehicle_quote', vehicle_id=vehicle.vehicle_id) }}"
+          data-quote data-rate="{{ vehicle.rental_price_per_day }}"
+          data-deposit="{{ vehicle.security_deposit }}"
+          data-tax="{{ config.TAX_RATE }}" data-long-days="{{ config.LONG_RENTAL_DAYS }}"
+          data-long-disc="{{ config.LONG_RENTAL_DISCOUNT }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="pickup_datetime">Pickup date &amp; time</label>
+          <input type="datetime-local" id="pickup_datetime" name="pickup_datetime" value="{{ default_pickup }}" required>
+        </div>
+        <div class="field">
+          <label for="return_datetime">Return date &amp; time</label>
+          <input type="datetime-local" id="return_datetime" name="return_datetime" value="{{ default_return }}" required>
+        </div>
+        <div class="field full">
+          <label for="additional_charges">Optional add-ons (child seat, GPS...) - amount</label>
+          <input type="number" id="additional_charges" name="additional_charges" min="0" step="50" value="0">
+        </div>
+      </div>
+      <div data-quote-output style="margin:14px 0;"></div>
+      {% if current_user and current_user.role == 'customer' %}
+        <button class="btn btn-primary" type="submit"
+          {{ 'disabled' if vehicle.status in ['Under Maintenance', 'Inactive'] }}>Check &amp; continue</button>
+      {% elif current_user %}
+        <p class="muted">Admins cannot make bookings.</p>
+      {% else %}
+        <p><a class="btn btn-primary" href="{{ url_for('login', next=request.path) }}">Log in to book</a></p>
+      {% endif %}
+    </form>
+    <p class="help">The estimate above is calculated live in your browser. The next page confirms availability against the database.</p>
+  </div>
+</div>
+{% endblock %}

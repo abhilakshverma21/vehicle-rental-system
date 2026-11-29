@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings ({{ bookings | length }})</h1>
+<div class="pill-filters">
+  {% set states = ['', 'Pending', 'Approved', 'Active', 'Completed', 'Cancelled', 'Rejected'] %}
+  {% for s in states %}
+  <a href="{{ url_for('admin_bookings', status=s or none) }}" class="{{ 'active' if status == s or (not status and not s) }}">{{ s or 'All' }}</a>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Period</th><th>Days</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td><a href="{{ url_for('admin_booking_detail', booking_id=b.booking_id) }}">#{{ b.booking_id }}</a></td>
+        <td>{{ b.customer_name }}<br><span class="muted">{{ b.customer_email }}</span></td>
+        <td>{{ b.vehicle_label }}<br><span class="muted">{{ b.registration_number }}</span></td>
+        <td>{{ b.pickup_datetime | d }} &rarr; {{ b.return_datetime | d }}</td>
+        <td>{{ b.rental_days }}</td>
+        <td>{{ b.total_amount | money }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+        <td style="white-space:nowrap;">
+          {% if b.status == 'Pending' %}
+            {% set act = [('approve','Approve'),('reject','Reject')] %}
+          {% elif b.status == 'Approved' %}
+            {% set act = [('activate','Start rental'),('cancel','Cancel')] %}
+          {% elif b.status == 'Active' %}
+            {% set act = [('complete','Complete')] %}
+          {% else %}{% set act = [] %}{% endif %}
+          {% for a, label in act %}
+          <form class="inline-form" method="post" action="{{ url_for('admin_booking_status', booking_id=b.booking_id) }}">
+            <input type="hidden" name="action" value="{{ a }}">
+            <button class="btn btn-sm {{ 'btn-primary' if a in ['approve','activate','complete'] else 'btn-danger' }}" type="submit">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

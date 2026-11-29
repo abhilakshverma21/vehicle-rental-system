@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_vehicles') }}">&larr; Fleet</a></p>
+<h1>Vehicle categories</h1>
+<div class="split">
+  <form class="card" method="post">
+    <h3>Add category</h3>
+    <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
+    <div class="field"><label for="description">Description</label><input id="description" name="description"></div>
+    <button class="btn btn-primary" type="submit">Add</button>
+  </form>
+
+  <div class="card table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Description</th><th>Vehicles</th><th>Available</th><th></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td class="muted">{{ c.description }}</td>
+          <td>{{ c.vehicle_count }}</td>
+          <td>{{ c.available_count }}</td>
+          <td>
+            <form class="inline-form" method="post" action="{{ url_for('admin_category_delete', category_id=c.category_id) }}"
+                  data-confirm="Delete this category?">
+              <button class="btn btn-sm btn-danger" type="submit" {{ 'disabled' if c.vehicle_count }}>Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

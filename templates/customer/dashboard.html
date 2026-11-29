@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hi {{ current_user.name }} 👋</h1>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="label">Total bookings</div><div class="value">{{ stats.total_bookings }}</div></div>
+  <div class="stat"><div class="label">Active</div><div class="value">{{ stats.active_bookings }}</div></div>
+  <div class="stat"><div class="label">Pending</div><div class="value">{{ stats.pending_bookings }}</div></div>
+  <div class="stat"><div class="label">Total spent</div><div class="value">{{ stats.total_spent | money }}</div></div>
+</div>
+
+<div class="row-between section-title">
+  <h2 class="mb-0">Recent bookings</h2>
+  <a href="{{ url_for('my_bookings') }}">View all</a>
+</div>
+{% if bookings %}
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>#</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.booking_id }}</td>
+        <td>{{ b.vehicle_label }}</td>
+        <td>{{ b.pickup_datetime | dt }}</td>
+        <td>{{ b.return_datetime | dt }}</td>
+        <td>{{ b.total_amount | money }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+        <td><a href="{{ url_for('my_booking_detail', booking_id=b.booking_id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="mb-0 muted">No bookings yet. <a href="{{ url_for('vehicles') }}">Browse vehicles</a>.</p></div>
+{% endif %}
+
+<h2 class="section-title">Available to rent</h2>
+<div class="vehicle-list">
+  {% for v in available %}{% include "_vehicle_card.html" %}{% endfor %}
+</div>
+{% endblock %}

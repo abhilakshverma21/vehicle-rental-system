@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Confirm booking{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('vehicle_details', vehicle_id=vehicle.vehicle_id) }}">&larr; Back to vehicle</a></p>
+<h1>Review &amp; confirm</h1>
+<div class="split">
+  <div class="card">
+    <h3>{{ vehicle.brand }} {{ vehicle.model }}</h3>
+    <p class="muted">{{ vehicle.category_name }} &middot; {{ vehicle.registration_number }}</p>
+    <ul class="spec-list">
+      <li><span>Pickup</span><span>{{ pickup }}</span></li>
+      <li><span>Return</span><span>{{ ret }}</span></li>
+      <li><span>Fuel / Transmission</span><span>{{ vehicle.fuel_type }} / {{ vehicle.transmission }}</span></li>
+    </ul>
+    {% if available %}
+      <p class="flash flash-success mb-0">Available for this period ✔</p>
+    {% else %}
+      <p class="flash flash-danger mb-0">Not available for this period.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Cost breakdown</h3>
+    {% if pricing %}
+    <table class="breakdown">
+      <tr><td>Rental: {{ pricing.rental_days }} day(s) &times; {{ pricing.daily_rate | money }}</td><td>{{ pricing.rental_charge | money }}</td></tr>
+      {% if pricing.additional_charges %}<tr><td>Add-ons</td><td>{{ pricing.additional_charges | money }}</td></tr>{% endif %}
+      {% if pricing.discount_amount %}<tr><td>Long-rental discount</td><td>- {{ pricing.discount_amount | money }}</td></tr>{% endif %}
+      <tr><td>Tax ({{ pricing.tax_rate_pct }}%)</td><td>{{ pricing.tax_amount | money }}</td></tr>
+      <tr><td>Rental total</td><td>{{ pricing.total_amount | money }}</td></tr>
+      <tr><td>Refundable security deposit</td><td>{{ pricing.security_deposit | money }}</td></tr>
+      <tr class="total"><td>Payable now</td><td>{{ pricing.payable_now | money }}</td></tr>
+    </table>
+
+    {% if available %}
+    <form method="post" action="{{ url_for('book_vehicle', vehicle_id=vehicle.vehicle_id) }}" style="margin-top:16px;">
+      <input type="hidden" name="pickup_datetime" value="{{ pickup }}">
+      <input type="hidden" name="return_datetime" value="{{ ret }}">
+      <input type="hidden" name="additional_charges" value="{{ additional_charges }}">
+      <button class="btn btn-primary btn-block" type="submit">Confirm booking</button>
+    </form>
+    <p class="help">Confirming creates a pending booking. Pay the deposit on the next screen to lock it in.</p>
+    {% endif %}
+    {% else %}
+    <p class="muted">Enter a valid rental period to see the cost.</p>
+    <a class="btn" href="{{ url_for('vehicle_details', vehicle_id=vehicle.vehicle_id) }}">Try again</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

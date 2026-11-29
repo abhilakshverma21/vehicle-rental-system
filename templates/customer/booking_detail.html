@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.booking_id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('my_bookings') }}">&larr; My bookings</a></p>
+<div class="row-between">
+  <h1 class="mb-0">Booking #{{ booking.booking_id }}</h1>
+  <span class="badge badge-{{ booking.status }}">{{ booking.status }}</span>
+</div>
+
+<div class="split" style="margin-top:18px;">
+  <div class="stack">
+    <div class="card">
+      <h3>Vehicle</h3>
+      <p class="mb-0"><strong>{{ booking.vehicle_label }}</strong><br>
+      <span class="muted">{{ booking.category_name }} &middot; {{ booking.registration_number }} &middot;
+      {{ booking.fuel_type }} / {{ booking.transmission }} &middot; {{ booking.seating_capacity }} seats</span></p>
+    </div>
+    <div class="card">
+      <h3>Rental period</h3>
+      <ul class="spec-list">
+        <li><span>Pickup</span><span>{{ booking.pickup_datetime | dt }}</span></li>
+        <li><span>Return</span><span>{{ booking.return_datetime | dt }}</span></li>
+        <li><span>Duration</span><span>{{ booking.rental_days }} day(s)</span></li>
+        <li><span>Booked on</span><span>{{ booking.created_at | dt }}</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Actions</h3>
+      {% if summary.balance_due > 0 and booking.status not in ['Cancelled','Rejected','Completed'] %}
+        <a class="btn btn-primary" href="{{ url_for('booking_payment', booking_id=booking.booking_id) }}">Pay {{ summary.balance_due | money }}</a>
+      {% endif %}
+      {% if booking.status in ['Pending','Approved'] %}
+        <form class="inline-form" method="post" action="{{ url_for('cancel_my_booking', booking_id=booking.booking_id) }}"
+              data-confirm="Cancel this booking? A refund is issued per the cancellation policy.">
+          <button class="btn btn-danger" type="submit">Cancel booking</button>
+        </form>
+      {% endif %}
+      {% if booking.status in ['Cancelled','Rejected','Completed'] and summary.balance_due <= 0 %}
+        <p class="muted mb-0">No actions available for this booking.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>Cost breakdown</h3>
+      <table class="breakdown">
+        <tr><td>Rental ({{ booking.rental_days }} day(s) &times; {{ booking.daily_rate | money }})</td><td>{{ booking.rental_charge | money }}</td></tr>
+        {% if booking.additional_charges %}<tr><td>Add-ons</td><td>{{ booking.additional_charges | money }}</td></tr>{% endif %}
+        {% if booking.discount_amount %}<tr><td>Discount</td><td>- {{ booking.discount_amount | money }}</td></tr>{% endif %}
+        <tr><td>Tax</td><td>{{ booking.tax_amount | money }}</td></tr>
+        <tr><td>Rental total</td><td>{{ booking.total_amount | money }}</td></tr>
+        <tr><td>Security deposit (refundable)</td><td>{{ booking.security_deposit | money }}</td></tr>
+        <tr class="total"><td>Payable</td><td>{{ summary.payable_total | money }}</td></tr>
+      </table>
+      <p class="muted" style="margin-top:8px;">Paid so far: {{ summary.amount_paid | money }} &middot; Balance: {{ summary.balance_due | money }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Payments</h3>
+      {% if payments %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Type</th><th>Method</th><th>Ref</th><th class="text-right">Amount</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td>{{ p.paid_at | dt }}</td>
+            <td><span class="badge badge-{{ p.payment_type }}">{{ p.payment_type }}</span></td>
+            <td>{{ p.method }}</td>
+            <td class="muted">{{ p.transaction_ref }}</td>
+            <td class="text-right">{{ p.amount | money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      <p class="muted mb-0">No payments recorded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Rental agreement</h3>
+      {% if agreement %}
+      <p class="muted">Agreement #{{ agreement.agreement_id }} &middot; dated {{ agreement.agreement_date | d }} &middot;
+        {% if agreement.signed_by_customer %}<span class="badge badge-Approved">Signed</span>{% else %}<span class="badge badge-Pending">Unsigned</span>{% endif %}
+      </p>
+      <pre style="white-space:pre-wrap;font:inherit;background:#f7f9fd;padding:12px;border-radius:8px;border:1px solid var(--border);">{{ agreement.terms }}</pre>
+      {% if not agreement.signed_by_customer %}
+      <form method="post" action="{{ url_for('sign_agreement', booking_id=booking.booking_id) }}">
+        <button class="btn btn-primary" type="submit">I agree &amp; sign</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <p class="muted mb-0">No agreement generated.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

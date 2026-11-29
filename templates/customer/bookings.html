@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h1>My bookings</h1>
+<div class="pill-filters">
+  {% set states = ['', 'Pending', 'Approved', 'Active', 'Completed', 'Cancelled', 'Rejected'] %}
+  {% for s in states %}
+    <a href="{{ url_for('my_bookings', status=s or none) }}" class="{{ 'active' if status == s or (not status and not s) }}">{{ s or 'All' }}</a>
+  {% endfor %}
+</div>
+
+{% if bookings %}
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>#</th><th>Vehicle</th><th>Period</th><th>Days</th><th>Total</th><th>Paid</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.booking_id }}</td>
+        <td>{{ b.vehicle_label }}<br><span class="muted">{{ b.registration_number }}</span></td>
+        <td>{{ b.pickup_datetime | dt }}<br>&rarr; {{ b.return_datetime | dt }}</td>
+        <td>{{ b.rental_days }}</td>
+        <td>{{ b.total_amount | money }}</td>
+        <td>{{ b.amount_paid | money }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+        <td>
+          <a class="btn btn-sm" href="{{ url_for('my_booking_detail', booking_id=b.booking_id) }}">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="mb-0 muted">Nothing here yet.</p></div>
+{% endif %}
+{% endblock %}

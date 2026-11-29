@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="label">Gross collected</div><div class="value">{{ kpi.gross_collected | money }}</div></div>
+  <div class="stat"><div class="label">Total refunded</div><div class="value">{{ kpi.total_refunded | money }}</div></div>
+  <div class="stat"><div class="label">Net revenue</div><div class="value">{{ (kpi.gross_collected - kpi.total_refunded) | money }}</div></div>
+  <div class="stat"><div class="label">Total customers</div><div class="value">{{ kpi.total_customers }}</div></div>
+</div>
+
+<h2 class="section-title">Revenue by month</h2>
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Month</th><th>Bookings paid</th><th class="text-right">Collected</th><th class="text-right">Refunded</th><th class="text-right">Net</th></tr></thead>
+    <tbody>
+      {% for r in revenue %}
+      <tr>
+        <td>{{ r.month }}</td>
+        <td>{{ r.bookings_paid }}</td>
+        <td class="text-right">{{ (r.collected or 0) | money }}</td>
+        <td class="text-right">{{ (r.refunded or 0) | money }}</td>
+        <td class="text-right">{{ ((r.collected or 0) - (r.refunded or 0)) | money }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No payment data yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Performance by category</h2>
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Category</th><th>Bookings</th><th>Avg rental days</th><th class="text-right">Revenue</th></tr></thead>
+    <tbody>
+      {% for c in by_category %}
+      <tr><td>{{ c.category }}</td><td>{{ c.bookings }}</td><td>{{ c.avg_days }}</td>
+          <td class="text-right">{{ c.revenue | money }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Top vehicles</h2>
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Vehicle</th><th>Reg no.</th><th>Times booked</th><th class="text-right">Revenue</th></tr></thead>
+    <tbody>
+      {% for t in top %}
+      <tr><td>{{ t.vehicle_label }}</td><td>{{ t.registration_number }}</td><td>{{ t.times_booked }}</td>
+          <td class="text-right">{{ t.revenue | money }}</td></tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No completed bookings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers ({{ customers | length }})</h1>
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Licence</th><th>Bookings</th><th class="text-right">Lifetime value</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td>{{ c.full_name }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.phone or '-' }}</td>
+        <td>{{ c.license_number or '-' }}</td>
+        <td>{{ c.total_bookings }}</td>
+        <td class="text-right">{{ c.lifetime_value | money }}</td>
+        <td>{{ c.created_at | d }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

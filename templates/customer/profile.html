@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<div class="split">
+  <form class="card" method="post">
+    <h3>Account details</h3>
+    <div class="field"><label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" value="{{ customer.full_name }}" required></div>
+    <div class="field"><label>Email</label>
+      <input value="{{ customer.email }}" disabled></div>
+    <div class="field"><label for="phone">Phone</label>
+      <input id="phone" name="phone" value="{{ customer.phone or '' }}"></div>
+    <div class="field"><label for="address">Address</label>
+      <input id="address" name="address" value="{{ customer.address or '' }}"></div>
+    <div class="field"><label for="license_number">Driving licence no.</label>
+      <input id="license_number" name="license_number" value="{{ customer.license_number or '' }}"></div>
+    <div class="field"><label for="date_of_birth">Date of birth</label>
+      <input type="date" id="date_of_birth" name="date_of_birth"
+             value="{{ customer.date_of_birth | string if customer.date_of_birth else '' }}"></div>
+    <button class="btn btn-primary" type="submit">Save changes</button>
+  </form>
+
+  <form class="card" method="post">
+    <input type="hidden" name="form" value="password">
+    <h3>Change password</h3>
+    <div class="field"><label for="new_password">New password</label>
+      <input type="password" id="new_password" name="new_password" required>
+      <span class="help">At least 8 characters.</span></div>
+    <div class="field"><label for="confirm_password">Confirm new password</label>
+      <input type="password" id="confirm_password" name="confirm_password" required></div>
+    <button class="btn btn-primary" type="submit">Update password</button>
+  </form>
+</div>
+{% endblock %}

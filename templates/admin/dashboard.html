@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1>Admin dashboard</h1>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="label">Total vehicles</div><div class="value">{{ kpi.total_vehicles }}</div></div>
+  <div class="stat"><div class="label">Available</div><div class="value">{{ kpi.available_vehicles }}</div></div>
+  <div class="stat"><div class="label">Rented out</div><div class="value">{{ kpi.rented_vehicles }}</div></div>
+  <div class="stat"><div class="label">Under maintenance</div><div class="value">{{ kpi.maintenance_vehicles }}</div></div>
+  <div class="stat"><div class="label">Total bookings</div><div class="value">{{ kpi.total_bookings }}</div></div>
+  <div class="stat"><div class="label">Active rentals</div><div class="value">{{ kpi.active_rentals }}</div></div>
+  <div class="stat"><div class="label">Pending approval</div><div class="value">{{ kpi.pending_bookings }}</div></div>
+  <div class="stat"><div class="label">Revenue collected</div><div class="value">{{ kpi.gross_collected | money }}</div></div>
+</div>
+
+<div class="split" style="margin-top:22px;">
+  <div class="card">
+    <h3>Upcoming maintenance (30 days)</h3>
+    {% if upcoming %}
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Vehicle</th><th>Due</th><th>Days left</th></tr></thead>
+      <tbody>
+        {% for u in upcoming %}
+        <tr><td>{{ u.vehicle_label }}<br><span class="muted">{{ u.registration_number }}</span></td>
+            <td>{{ u.next_maintenance_date | d }}</td>
+            <td>{{ u.days_left }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted mb-0">Nothing due soon.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Most-booked vehicles</h3>
+    {% if top %}
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Vehicle</th><th>Bookings</th><th class="text-right">Revenue</th></tr></thead>
+      <tbody>
+        {% for t in top %}
+        <tr><td>{{ t.vehicle_label }}</td><td>{{ t.times_booked }}</td><td class="text-right">{{ t.revenue | money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted mb-0">No booking data yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="row-between section-title">
+  <h2 class="mb-0">Recent bookings</h2>
+  <a href="{{ url_for('admin_bookings') }}">All bookings</a>
+</div>
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Period</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for b in recent %}
+      <tr>
+        <td>{{ b.booking_id }}</td>
+        <td>{{ b.customer_name }}</td>
+        <td>{{ b.vehicle_label }}</td>
+        <td>{{ b.pickup_datetime | d }} &rarr; {{ b.return_datetime | d }}</td>
+        <td>{{ b.total_amount | money }}</td>
+        <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+        <td><a href="{{ url_for('admin_booking_detail', booking_id=b.booking_id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

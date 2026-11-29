@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:0 auto;">
+  <h1>Create your account</h1>
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" value="{{ form.full_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" value="{{ form.phone or '' }}">
+      </div>
+      <div class="field full">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ form.email or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        <span class="help">At least 8 characters.</span>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required>
+      </div>
+      <div class="field full">
+        <label for="address">Address</label>
+        <input id="address" name="address" value="{{ form.address or '' }}">
+      </div>
+      <div class="field">
+        <label for="license_number">Driving licence no.</label>
+        <input id="license_number" name="license_number" value="{{ form.license_number or '' }}">
+      </div>
+      <div class="field">
+        <label for="date_of_birth">Date of birth</label>
+        <input type="date" id="date_of_birth" name="date_of_birth" value="{{ form.date_of_birth or '' }}">
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit" style="margin-top:16px;">Sign up</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

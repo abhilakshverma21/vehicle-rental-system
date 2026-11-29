@@ -1,0 +1,25 @@
+{# expects `v` : a vehicle row with category_name #}
+<div class="card vehicle-card">
+  <div class="thumb">
+    {%- if v.category_name == 'Bike' -%}🏍️
+    {%- elif v.category_name == 'SUV' -%}🚙
+    {%- elif v.category_name == 'Van' -%}🚐
+    {%- elif v.category_name == 'Luxury' -%}🚘
+    {%- else -%}🚗{%- endif -%}
+  </div>
+  <div class="row-between">
+    <h3 class="mb-0">{{ v.brand }} {{ v.model }}</h3>
+    <span class="badge badge-{{ v.status | replace(' ', '.') }}">{{ v.status }}</span>
+  </div>
+  <p class="muted mb-0">{{ v.category_name }} &middot; {{ v.manufacturing_year }} &middot; {{ v.registration_number }}</p>
+  <ul class="spec-list">
+    <li><span>Fuel</span><span>{{ v.fuel_type }}</span></li>
+    <li><span>Transmission</span><span>{{ v.transmission }}</span></li>
+    <li><span>Seats</span><span>{{ v.seating_capacity }}</span></li>
+    <li><span>Location</span><span>{{ v.current_location }}</span></li>
+  </ul>
+  <div class="row-between" style="margin-top:auto;">
+    <span class="price">{{ v.rental_price_per_day | money }}<span class="muted" style="font-size:.8rem;">/day</span></span>
+    <a class="btn btn-sm btn-primary" href="{{ url_for('vehicle_details', vehicle_id=v.vehicle_id) }}">View</a>
+  </div>
+</div>

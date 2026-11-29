@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('my_booking_detail', booking_id=booking.booking_id) }}">&larr; Back to booking</a></p>
+<h1>Payment (simulated)</h1>
+<div class="split">
+  <div class="card">
+    <h3>Booking #{{ booking.booking_id }}</h3>
+    <p class="muted">{{ booking.vehicle_label }} &middot; {{ booking.registration_number }}</p>
+    <ul class="spec-list">
+      <li><span>Pickup</span><span>{{ booking.pickup_datetime | dt }}</span></li>
+      <li><span>Return</span><span>{{ booking.return_datetime | dt }}</span></li>
+      <li><span>Status</span><span><span class="badge badge-{{ booking.status }}">{{ booking.status }}</span></span></li>
+    </ul>
+    <table class="breakdown">
+      <tr><td>Rental total</td><td>{{ booking.total_amount | money }}</td></tr>
+      <tr><td>Security deposit</td><td>{{ booking.security_deposit | money }}</td></tr>
+      <tr><td>Payable</td><td>{{ summary.payable_total | money }}</td></tr>
+      <tr><td>Already paid</td><td>{{ summary.amount_paid | money }}</td></tr>
+      <tr class="total"><td>Balance due</td><td>{{ summary.balance_due | money }}</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Make a payment</h3>
+    {% if summary.balance_due <= 0 %}
+      <p class="flash flash-success">This booking is fully paid.</p>
+      <a class="btn btn-primary" href="{{ url_for('my_booking_detail', booking_id=booking.booking_id) }}">View booking</a>
+    {% else %}
+    <form method="post">
+      <div class="field">
+        <label for="payment_type">Payment type</label>
+        <select id="payment_type" name="payment_type">
+          <option value="Deposit">Security deposit</option>
+          <option value="Rental">Rental amount</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="amount">Amount (Rs)</label>
+        <input type="number" id="amount" name="amount" min="1" step="0.01"
+               value="{{ '%.2f' % summary.balance_due }}" required>
+      </div>
+      <div class="field">
+        <label for="method">Method</label>
+        <select id="method" name="method">
+          {% for pm in payment_methods %}<option value="{{ pm }}">{{ pm }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Pay now</button>
+    </form>
+    <p class="help">No real payment is processed. A transaction reference is generated for the records.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

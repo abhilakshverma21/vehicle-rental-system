@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Fleet{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1 class="mb-0">Fleet ({{ vehicles | length }})</h1>
+  <div>
+    <a class="btn" href="{{ url_for('admin_categories') }}">Categories</a>
+    <a class="btn btn-primary" href="{{ url_for('admin_vehicle_new') }}">+ Add vehicle</a>
+  </div>
+</div>
+
+<div class="pill-filters" style="margin-top:14px;">
+  <a href="{{ url_for('admin_vehicles') }}" class="{{ 'active' if not status }}">All</a>
+  {% for s in statuses %}
+  <a href="{{ url_for('admin_vehicles', status=s) }}" class="{{ 'active' if status == s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <table class="data">
+    <thead><tr><th>Reg no.</th><th>Vehicle</th><th>Category</th><th>Fuel/Trans</th><th>Price/day</th><th>Deposit</th><th>Location</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for v in vehicles %}
+      <tr>
+        <td>{{ v.registration_number }}</td>
+        <td>{{ v.brand }} {{ v.model }}<br><span class="muted">{{ v.manufacturing_year }} &middot; {{ v.seating_capacity }} seats</span></td>
+        <td>{{ v.category_name }}</td>
+        <td>{{ v.fuel_type }} / {{ v.transmission }}</td>
+        <td>{{ v.rental_price_per_day | money }}</td>
+        <td>{{ v.security_deposit | money }}</td>
+        <td>{{ v.current_location }}</td>
+        <td><span class="badge badge-{{ v.status | replace(' ', '.') }}">{{ v.status }}</span></td>
+        <td style="white-space:nowrap;">
+          <a class="btn btn-sm" href="{{ url_for('admin_vehicle_edit', vehicle_id=v.vehicle_id) }}">Edit</a>
+          <a class="btn btn-sm" href="{{ url_for('admin_vehicle_location', vehicle_id=v.vehicle_id) }}">Location</a>
+          <form class="inline-form" method="post" action="{{ url_for('admin_vehicle_delete', vehicle_id=v.vehicle_id) }}"
+                data-confirm="Delete this vehicle? Only possible if it has no bookings.">
+            <button class="btn btn-sm btn-danger" type="submit">Del</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<h1>Vehicles</h1>
+<div class="split">
+  <form class="card" method="get">
+    <h3>Filters</h3>
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" name="q" value="{{ filters.get('q','') }}" placeholder="Brand, model, reg no.">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All</option>
+        {% for c in categories %}
+        <option value="{{ c.category_id }}" {{ 'selected' if filters.get('category')|string == c.category_id|string }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="fuel_type">Fuel type</label>
+      <select id="fuel_type" name="fuel_type">
+        <option value="">Any</option>
+        {% for ft in fuel_types %}
+        <option value="{{ ft }}" {{ 'selected' if filters.get('fuel_type') == ft }}>{{ ft }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="transmission">Transmission</label>
+      <select id="transmission" name="transmission">
+        <option value="">Any</option>
+        {% for t in transmissions %}
+        <option value="{{ t }}" {{ 'selected' if filters.get('transmission') == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="max_price">Max price / day</label>
+      <input type="number" id="max_price" name="max_price" min="0" step="100" value="{{ filters.get('max_price','') }}">
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="v.rental_price_per_day" {{ 'selected' if filters.get('sort') == 'v.rental_price_per_day' }}>Price: low to high</option>
+        <option value="v.rental_price_per_day DESC" {{ 'selected' if filters.get('sort') == 'v.rental_price_per_day DESC' }}>Price: high to low</option>
+        <option value="v.brand" {{ 'selected' if filters.get('sort') == 'v.brand' }}>Brand A-Z</option>
+        <option value="v.manufacturing_year DESC" {{ 'selected' if filters.get('sort') == 'v.manufacturing_year DESC' }}>Newest first</option>
+        <option value="v.seating_capacity DESC" {{ 'selected' if filters.get('sort') == 'v.seating_capacity DESC' }}>Most seats</option>
+      </select>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0;">
+      <input type="checkbox" name="available" value="1" style="width:auto;" {{ 'checked' if filters.get('available') == '1' }}>
+      Available only
+    </label>
+    <button class="btn btn-primary btn-block" type="submit">Apply filters</button>
+    <a class="btn btn-block btn-ghost" href="{{ url_for('vehicles') }}" style="margin-top:8px;">Reset</a>
+  </form>
+
+  <div>
+    <p class="muted">{{ vehicles | length }} vehicle(s) found</p>
+    {% if vehicles %}
+    <div class="vehicle-list">
+      {% for v in vehicles %}
+        {% include "_vehicle_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card"><p class="mb-0 muted">No vehicles match those filters.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block content %}
+<h1>Maintenance</h1>
+<div class="split">
+  <form class="card" method="post">
+    <h3>Record maintenance</h3>
+    <div class="field"><label for="vehicle_id">Vehicle</label>
+      <select id="vehicle_id" name="vehicle_id" required>
+        <option value="">-- select --</option>
+        {% for v in vehicles %}
+        <option value="{{ v.vehicle_id }}">{{ v.registration_number }} - {{ v.brand }} {{ v.model }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="field"><label for="description">Description</label>
+      <input id="description" name="description" required></div>
+    <div class="field"><label for="maintenance_date">Date</label>
+      <input type="date" id="maintenance_date" name="maintenance_date"></div>
+    <div class="field"><label for="cost">Cost (Rs)</label>
+      <input type="number" id="cost" name="cost" min="0" step="0.01" value="0"></div>
+    <div class="field"><label for="next_due_date">Next due date</label>
+      <input type="date" id="next_due_date" name="next_due_date"></div>
+    <div class="field"><label for="performed_by">Performed by</label>
+      <input id="performed_by" name="performed_by"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0;">
+      <input type="checkbox" name="set_under_maintenance" value="1" style="width:auto;">
+      Also set vehicle status to "Under Maintenance"
+    </label>
+    <button class="btn btn-primary" type="submit">Save record</button>
+  </form>
+
+  <div class="stack">
+    <div class="card">
+      <h3>Upcoming (next 30 days)</h3>
+      {% if upcoming %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Vehicle</th><th>Due</th><th>Days left</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for u in upcoming %}
+          <tr><td>{{ u.vehicle_label }}</td><td>{{ u.next_maintenance_date | d }}</td><td>{{ u.days_left }}</td>
+              <td><span class="badge badge-{{ u.status | replace(' ', '.') }}">{{ u.status }}</span></td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="muted mb-0">Nothing due soon.</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Service history</h3>
+      {% if records %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Vehicle</th><th>Work</th><th>By</th><th>Next due</th><th class="text-right">Cost</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr><td>{{ r.maintenance_date | d }}</td><td>{{ r.registration_number }}</td>
+              <td>{{ r.description }}</td><td class="muted">{{ r.performed_by or '-' }}</td>
+              <td>{{ r.next_due_date | d }}</td><td class="text-right">{{ r.cost | money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="muted mb-0">No records yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

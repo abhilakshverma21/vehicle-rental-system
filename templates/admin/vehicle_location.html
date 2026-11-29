@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Location - {{ vehicle.registration_number }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_vehicles') }}">&larr; Fleet</a></p>
+<h1>{{ vehicle.brand }} {{ vehicle.model }} <span class="muted">({{ vehicle.registration_number }})</span></h1>
+<div class="split">
+  <form class="card" method="post">
+    <h3>Update location</h3>
+    <p class="muted">Current: <strong>{{ vehicle.current_location }}</strong></p>
+    <div class="field"><label for="location_name">New location</label>
+      <input id="location_name" name="location_name" required></div>
+    <div class="field"><label for="note">Note (optional)</label>
+      <input id="note" name="note"></div>
+    <button class="btn btn-primary" type="submit">Save</button>
+  </form>
+
+  <div class="card">
+    <h3>Location history</h3>
+    {% if history %}
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>When</th><th>Location</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr><td>{{ h.updated_at | dt }}</td><td>{{ h.location_name }}</td><td class="muted">{{ h.note or '-' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted mb-0">No history recorded.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

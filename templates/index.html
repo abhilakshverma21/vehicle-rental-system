@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="home-page">
+  <section class="hero hero-home">
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="kicker-dot"></span> YOUR NEXT JOURNEY STARTS HERE</p>
+      <h1>Find your ride.<br><span>Take the long way.</span></h1>
+      <p class="hero-description">From quick city rides to weekend escapes, choose from cars, bikes and vans across India.</p>
+      <div class="hero-actions">
+        <a class="btn btn-home-primary" href="{{ url_for('vehicles') }}">Explore vehicles <span aria-hidden="true">&rarr;</span></a>
+        {% if not current_user %}<a class="btn btn-home-secondary" href="{{ url_for('register') }}">Create an account</a>{% endif %}
+      </div>
+      <div class="hero-assurances">
+        <span><b aria-hidden="true">✓</b> Clear daily pricing</span>
+        <span><b aria-hidden="true">✓</b> Easy online booking</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" role="img" aria-label="DriveEasy vehicles available across India">
+      <div class="visual-orbit orbit-one"></div>
+      <div class="visual-orbit orbit-two"></div>
+      <div class="visual-sun"></div>
+      <div class="visual-road"></div>
+      <div class="visual-vehicle" aria-hidden="true">🚙</div>
+      <div class="visual-location"><span class="location-pin">⌖</span><span><strong>Ready when you are</strong><small>20 city locations</small></span></div>
+      <div class="visual-category"><span class="category-icon">✦</span><span><strong>Your kind of ride</strong><small>Cars · Bikes · Vans</small></span></div>
+      <span class="visual-spark spark-one" aria-hidden="true">✦</span>
+      <span class="visual-spark spark-two" aria-hidden="true">＋</span>
+    </div>
+  </section>
+
+  <section class="home-categories" aria-labelledby="category-heading">
+    <div class="home-section-heading">
+      <div>
+        <p class="section-eyebrow">PICK YOUR RIDE</p>
+        <h2 id="category-heading">What are you in the mood for?</h2>
+        <p class="section-description">Choose a category and find the right fit for your trip.</p>
+      </div>
+      <a class="section-link" href="{{ url_for('vehicles') }}">View all vehicles <span aria-hidden="true">&rarr;</span></a>
+    </div>
+
+    <div class="category-grid">
+      {% for c in categories %}
+      <a class="category-tile" href="{{ url_for('vehicles', category=c.category_id) }}">
+        <span class="category-tile-icon" aria-hidden="true">
+          {% if c.name == 'Bike' %}🏍️{% elif c.name == 'SUV' %}🚙{% elif c.name == 'Van' %}🚐{% elif c.name == 'Luxury' %}🚘{% elif c.name == 'Sedan' %}🚗{% else %}🚘{% endif %}
+        </span>
+        <span class="category-tile-body">
+          <strong>{{ c.name }}</strong>
+          <small>{{ c.available_count }} available</small>
+        </span>
+        <span class="category-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="home-fleet" aria-labelledby="fleet-heading">
+    <div class="home-section-heading">
+      <div>
+        <p class="section-eyebrow">GOOD TO GO</p>
+        <h2 id="fleet-heading">Available for your next trip</h2>
+        <p class="section-description">A few favorites from the fleet, ready to book.</p>
+      </div>
+      <a class="section-link" href="{{ url_for('vehicles') }}">Browse the fleet <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    {% if vehicles %}
+    <div class="vehicle-list home-vehicle-list">
+      {% for v in vehicles %}
+      {% include "_vehicle_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-fleet">
+      <span aria-hidden="true">🚗</span>
+      <p>No vehicles are available right now. Check back soon.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

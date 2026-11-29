@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.booking_id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_bookings') }}">&larr; Bookings</a></p>
+<div class="row-between">
+  <h1 class="mb-0">Booking #{{ booking.booking_id }}</h1>
+  <span class="badge badge-{{ booking.status }}">{{ booking.status }}</span>
+</div>
+
+<div class="split" style="margin-top:18px;">
+  <div class="stack">
+    <div class="card">
+      <h3>Customer</h3>
+      <p class="mb-0">{{ booking.customer_name }}<br>
+        <span class="muted">{{ booking.customer_email }} &middot; {{ booking.customer_phone or 'no phone' }}<br>
+        {{ booking.customer_address or 'no address' }}<br>Licence: {{ booking.license_number or '-' }}</span></p>
+    </div>
+    <div class="card">
+      <h3>Vehicle</h3>
+      <p class="mb-0">{{ booking.vehicle_label }}<br>
+        <span class="muted">{{ booking.category_name }} &middot; {{ booking.registration_number }} &middot;
+        {{ booking.fuel_type }} / {{ booking.transmission }}</span></p>
+    </div>
+    <div class="card">
+      <h3>Move booking</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        {% for a, label in [('approve','Approve'),('reject','Reject'),('activate','Start rental'),('complete','Complete'),('cancel','Cancel')] %}
+        <form class="inline-form" method="post" action="{{ url_for('admin_booking_status', booking_id=booking.booking_id) }}">
+          <input type="hidden" name="action" value="{{ a }}">
+          <button class="btn btn-sm" type="submit">{{ label }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="help">Starting a rental sets the vehicle to Rented; completing/cancelling frees it.</p>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>Rental &amp; cost</h3>
+      <ul class="spec-list">
+        <li><span>Pickup</span><span>{{ booking.pickup_datetime | dt }}</span></li>
+        <li><span>Return</span><span>{{ booking.return_datetime | dt }}</span></li>
+        <li><span>Duration</span><span>{{ booking.rental_days }} day(s)</span></li>
+      </ul>
+      <table class="breakdown">
+        <tr><td>Rental charge</td><td>{{ booking.rental_charge | money }}</td></tr>
+        <tr><td>Add-ons</td><td>{{ booking.additional_charges | money }}</td></tr>
+        <tr><td>Discount</td><td>- {{ booking.discount_amount | money }}</td></tr>
+        <tr><td>Tax</td><td>{{ booking.tax_amount | money }}</td></tr>
+        <tr><td>Deposit</td><td>{{ booking.security_deposit | money }}</td></tr>
+        <tr class="total"><td>Payable</td><td>{{ summary.payable_total | money }}</td></tr>
+      </table>
+      <p class="muted" style="margin-top:8px;">Paid {{ summary.amount_paid | money }} &middot; Balance {{ summary.balance_due | money }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Payments</h3>
+      {% if payments %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Type</th><th>Method</th><th>Ref</th><th class="text-right">Amount</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+          <tr><td>{{ p.paid_at | dt }}</td><td><span class="badge badge-{{ p.payment_type }}">{{ p.payment_type }}</span></td>
+              <td>{{ p.method }}</td><td class="muted">{{ p.transaction_ref }}</td>
+              <td class="text-right">{{ p.amount | money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="muted mb-0">No payments.</p>{% endif %}
+    </div>
+
+    <form class="card" method="post" action="{{ url_for('admin_update_agreement', booking_id=booking.booking_id) }}">
+      <h3>Rental agreement</h3>
+      {% if agreement %}
+      <p class="muted">#{{ agreement.agreement_id }} &middot; {{ agreement.agreement_date | d }} &middot;
+        {{ 'Signed' if agreement.signed_by_customer else 'Unsigned' }}</p>
+      <div class="field"><label for="terms">Terms</label>
+        <textarea id="terms" name="terms" style="min-height:150px;">{{ agreement.terms }}</textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="odometer_start">Odometer start</label>
+          <input type="number" id="odometer_start" name="odometer_start" value="{{ agreement.odometer_start or '' }}"></div>
+        <div class="field"><label for="odometer_end">Odometer end</label>
+          <input type="number" id="odometer_end" name="odometer_end" value="{{ agreement.odometer_end or '' }}"></div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="margin-top:12px;">Save agreement</button>
+      {% else %}<p class="muted mb-0">No agreement.</p>{% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

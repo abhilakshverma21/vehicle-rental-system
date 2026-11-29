@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>About DriveEasy</h1>
+  <p>DriveEasy is a web-based <strong>Vehicle Rental Management System</strong> built as a college
+     project to demonstrate full-stack development with Python, Flask, PostgreSQL, HTML, CSS and JavaScript.</p>
+
+  <h2 class="section-title">What it does</h2>
+  <ul>
+    <li>Customers browse and filter the fleet, check availability, see a transparent cost breakdown, book, pay a simulated deposit, and manage bookings.</li>
+    <li>Administrators manage vehicles, categories, bookings, rental agreements, maintenance, vehicle locations, payments and reports.</li>
+    <li>The booking engine prevents double-booking of the same vehicle for overlapping periods using a locked database transaction.</li>
+  </ul>
+
+  <h2 class="section-title">Technology</h2>
+  <p class="muted">Flask &middot; PostgreSQL &middot; psycopg2 with parameterised queries &middot; session-based auth with
+     role-based access &middot; Werkzeug password hashing &middot; vanilla HTML/CSS/JS.</p>
+
+  <h2 class="section-title">Contact</h2>
+  <p class="muted">This is a demo application. Payments are simulated and no real transactions occur.</p>
+</div>
+{% endblock %}
